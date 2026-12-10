@@ -1,0 +1,12 @@
+# Normalize line endings so a checkout is byte-identical on every platform.
+* text=auto eol=lf
+*.png binary
+*.zip binary
+
+# Local state that must never be committed
+.env
+*.local.json
+node_modules/
+__pycache__/
+*.py[cod]
+.DS_Store

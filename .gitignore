@@ -1,0 +1,14 @@
+# Local config with real values (see CONNECTORS.md for the shape)
+config.json
+*.env
+.envrc
+
+# Python and editor noise
+__pycache__/
+*.py[cod]
+.vscode/
+.idea/
+
+# Package output
+/dist/
+*.zip
