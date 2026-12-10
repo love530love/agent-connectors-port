@@ -50,7 +50,8 @@ export KERNELGEN_TOKEN=...
 mkdir -p ~/.agent-connectors-port
 # then create config.json per CONNECTORS.md
 
-# 3. install the plugin from a built ZIP through Qoder's installer
+# 3. install the plugin ZIP through Qoder's installer
+qoder plugin install https://github.com/love530love/agent-connectors-port/releases/download/v0.1.0/agent-connectors-port-0.1.0.zip --scope user
 ```
 
 The plugin declares servers whose variables are unset, so Qoder will report them
