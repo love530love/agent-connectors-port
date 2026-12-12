@@ -43,9 +43,13 @@ installed plugins. Confirm a name is absent before declaring a gap.
 adapt it when the target differs. Keep the failure message explicit: a silent
 `SystemExit(0)` reads as a healthy server to the client.
 
-PyCharm's stdio route fails with WinError 740 from an unelevated process when
-the launcher carries a RUNASADMIN compatibility flag. That is why the SSE proxy
-exists; do not "fix" it by elevating.
+Reach for it only when the client cannot speak HTTP at all. PyCharm's own
+`pycharm64.exe stdioMcpServer` already does stdio, and an earlier note here
+claimed it failed unelevated with WinError 740 — that was wrong, disproved by a
+controlled spawn on 2026-12-12. Its real failure mode is different: it is a
+pure proxy, so when the IDE is not running its JVM dies and the launcher reports
+it as "Cannot start the IDE", which a retrying client turns into a dialog storm.
+See [pycharm-mcp.md](references/pycharm-mcp.md).
 
 ## Secret handling
 

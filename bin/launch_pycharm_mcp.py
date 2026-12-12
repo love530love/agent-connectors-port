@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
-"""Expose PyCharm's built-in MCP server to a stdio-only MCP client.
+"""Expose PyCharm's MCP server to a stdio-only MCP client.
 
-PyCharm ships the same tools over two transports. Spawning
-`pycharm64.exe stdioMcpServer` from an unelevated process fails with WinError 740
-when the IDE launcher carries a RUNASADMIN compatibility flag, so the loopback
-SSE endpoint is the reliable route. This proxy re-serves that endpoint on stdio.
+PyCharm already ships a stdio entry, `pycharm64.exe stdioMcpServer`, but it is a
+pure proxy: it dies when the IDE is not running and the launcher reports that as
+"Cannot start the IDE". An earlier version of this docstring claimed the stdio
+route failed unelevated with WinError 740; a controlled spawn on 2026-12-12
+disproved that. This proxy is only worth using where the client cannot speak
+HTTP at all — prefer pointing the client straight at
+`http://127.0.0.1:<port>/stream`.
 
 Configuration comes from AGENT_CONNECTORS_PORT_CONFIG, or
 ~/.agent-connectors-port/config.json:
 
     {"pycharm": {"port": 64462, "project_path": "H:/PythonProjects3/Win_ComfyUI"}}
 
-`port` must match the IDE's built-in server; it is not discovered automatically.
+`port` is PyCharm's MCP server port, not its built-in server port (63342 here).
+It is not discovered automatically.
 """
 
 import json
