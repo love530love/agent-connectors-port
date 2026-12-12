@@ -68,6 +68,19 @@ here at roughly one retry every 17–23 s.
 **Prefer the streamable HTTP form.** It spawns no launcher process, so this
 failure mode cannot produce a dialog or a stranded process at all.
 
+## Proxy prerequisites
+
+`bin/launch_pycharm_mcp.py` needs an interpreter with `mcp<2`. On 2026-12-12 a
+plain `pip install mcp` into a fresh venv resolved to 2.3.0, where the
+`Server` object has no `list_tools`/`call_tool` decorators at all — the launcher
+raises `AttributeError: 'Server' object has no attribute 'list_tools'` before it
+can serve anything. `pip install "mcp<2"` gives 1.30.0, which works.
+
+The venv is created instead of installing into the Anaconda base interpreter
+(`D:\A`) because a dry run there showed `mcp` would upgrade the existing
+`pydantic`, `anyio`, `idna` and `typing_extensions`, and ComfyUI runs on that
+interpreter.
+
 ## Verified handshake
 
 Both routes were exercised against the live IDE on 2026-12-12 and returned the
@@ -90,6 +103,20 @@ initialize    -> {"id":1,"result":{"protocolVersion":"2024-11-05",
                 "serverInfo":{"name":"PyCharm MCP Server","version":"2026.3.1"}}}
 tools/list    -> 1 tool: execute_tool
 ```
+
+The stdio proxy in this repository was then driven as a real server over a pipe
+against a loopback SSE stub, because the IDE was closed at that point:
+
+```
+initialize  -> serverInfo=pycharm-mcp protocol=2025-11-25
+tools/list  -> 1 tool: ping_stub        (the stub's own tool, proxied)
+call_tool   -> "stub-ok:ping_stub"      (round trip through the proxy)
+```
+
+Against the dead PyCharm port the same client gets
+`port 64462 is not listening …; start PyCharm and enable Settings > Tools > MCP
+Server`, which is what the proxy used to hide inside
+`unhandled errors in a TaskGroup`.
 
 ## Configuration
 

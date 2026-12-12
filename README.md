@@ -15,7 +15,7 @@ that record, plus the one launcher that was actually missing.
 | Path | Purpose |
 | --- | --- |
 | `.qoder-plugin/plugin.json` | Qoder plugin manifest |
-| `.mcp.json` | Three server declarations using `${ENV}` placeholders |
+| `.mcp.json` | Three server declarations (`kernelgen`/`codexpro` use `${ENV}` placeholders) |
 | `bin/launch_pycharm_mcp.py` | stdio ↔ loopback SSE proxy for PyCharm |
 | `skills/agent-connectors-port/SKILL.md` | Decision rules for porting a connector |
 | `skills/agent-connectors-port/references/codex-connectors.md` | Codex MCP and plugin inventory |
@@ -28,7 +28,7 @@ that record, plus the one launcher that was actually missing.
 | Server | Transport | Needs |
 | --- | --- | --- |
 | `kernelgen` | SSE | `KERNELGEN_TOKEN` |
-| `pycharm-mcp` | stdio → SSE | `QODER_PYTHON` + local config |
+| `pycharm-mcp` | stdio → SSE | a Python with `mcp<2` + local config |
 | `codexpro` | Streamable HTTP | `CODEXPRO_URL` + `CODEXPRO_TOKEN` |
 
 These three were chosen because they are the gap: `kernelgen` exists in Qoder
@@ -46,13 +46,19 @@ already present. Check with `mcp_list` before adding anything.
 # 1. supply the credentials (see CONNECTORS.md)
 export KERNELGEN_TOKEN=...
 
-# 2. write the local PyCharm config
+# 2. provision the PyCharm proxy interpreter and its config
+python -m venv ~/.agent-connectors-port/.venv
+~/.agent-connectors-port/.venv/Scripts/python.exe -m pip install "mcp<2"
 mkdir -p ~/.agent-connectors-port
-# then create config.json per CONNECTORS.md
+# then create config.json per CONNECTORS.md, and point .mcp.json at that python
 
 # 3. install the plugin ZIP through Qoder's installer
-qoder plugin install https://github.com/love530love/agent-connectors-port/releases/download/v0.1.0/agent-connectors-port-0.1.0.zip --scope user
+qoder plugin install https://github.com/love530love/agent-connectors-port/releases/download/v0.1.1/agent-connectors-port-0.1.1.zip --scope user
 ```
+
+The v0.1.1 release is not published yet, so that URL 404s until it is tagged; the
+last published asset is still v0.1.0, which carries the broken `${QODER_PYTHON}`
+command.
 
 The plugin declares servers whose variables are unset, so Qoder will report them
 as unavailable until you provide them. That is the intended default: a public
@@ -60,12 +66,17 @@ repository must not enable a credentialed endpoint by default.
 
 ## Verification status
 
-Observed on 2026-12-10, read-only:
+Observed on 2026-12-12:
 
-- PyCharm port 64462: no listener, `http_code=000`. The IDE was closed, so the
-  PyCharm proxy was **not** exercised against a live server.
+- `bin/launch_pycharm_mcp.py`, run by the venv above, completes a full MCP
+  handshake against a local loopback SSE upstream: `initialize` →
+  `tools/list` → `call_tool` round trip. The proxy itself works.
+- PyCharm port 64462 at the same moment: no listener, `netstat` empty. The IDE
+  was closed, so the proxy was **not** exercised against the real IDE; it now
+  reports that as `port 64462 is not listening …` rather than a generic
+  TaskGroup error.
 - CodexPro port 8793: `http_code=000`. Not exercised.
 - Codex `config.toml`, WorkBuddy `mcp.json`, Qoder `settings.json`: read and
   transcribed. Secret values were redacted at transcription time.
 
-Nothing in this repository has been run against a live endpoint.
+The only unverified link is a live PyCharm behind the proxy.

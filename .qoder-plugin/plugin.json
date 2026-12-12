@@ -1,7 +1,7 @@
 {
   "name": "agent-connectors-port",
   "displayName": "Agent Connectors Port",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Portable connector inventory and launchers that carry Codex, WorkBuddy CN and PyCharm MCP servers into Qoder without shipping secrets.",
   "author": { "name": "love530love" },
   "keywords": ["qoder-plugin", "mcp", "connectors", "codex", "workbuddy", "pycharm"]

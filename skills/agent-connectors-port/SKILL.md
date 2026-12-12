@@ -43,6 +43,11 @@ installed plugins. Confirm a name is absent before declaring a gap.
 adapt it when the target differs. Keep the failure message explicit: a silent
 `SystemExit(0)` reads as a healthy server to the client.
 
+Declare the interpreter as an absolute path. Qoder substitutes
+`${QODER_PLUGIN_ROOT}` and `${QODER_PLUGIN_DATA}` in a plugin manifest and nothing
+else, so a `${...}` in `command` is not a variable the host will ever fill in.
+The venv needs `mcp<2`; 2.x removed the server decorators this launcher relies on.
+
 Reach for it only when the client cannot speak HTTP at all. PyCharm's own
 `pycharm64.exe stdioMcpServer` already does stdio, and an earlier note here
 claimed it failed unelevated with WinError 740 — that was wrong, disproved by a

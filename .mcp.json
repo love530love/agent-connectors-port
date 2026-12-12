@@ -6,7 +6,7 @@
       "headers": { "Authorization": "Bearer ${KERNELGEN_TOKEN}" }
     },
     "pycharm-mcp": {
-      "command": "${QODER_PYTHON}",
+      "command": "C:\\Users\\love\\.agent-connectors-port\\.venv\\Scripts\\python.exe",
       "args": ["${QODER_PLUGIN_ROOT}/bin/launch_pycharm_mcp.py"],
       "timeout": 120000
     },

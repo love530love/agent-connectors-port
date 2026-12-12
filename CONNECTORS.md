@@ -11,7 +11,28 @@ enabling a server.
 | `KERNELGEN_TOKEN` | `kernelgen` | Bearer token for `https://kernelgen.flagos.io/sse/`. Obtain from the FlagGems kernelgen service. Expires; re-issue rather than reusing a stale value. |
 | `CODEXPRO_URL` | `codexpro` | Full MCP endpoint of a running CodexPro instance, e.g. `http://127.0.0.1:8793/mcp`. |
 | `CODEXPRO_TOKEN` | `codexpro` | The `CODEXPRO_HTTP_TOKEN` configured on that CodexPro instance. Loopback binds may run without one. |
-| `QODER_PYTHON` | `pycharm-mcp` | Python interpreter that has the `mcp` and `anyio` packages. Qoder's bundled Node runtime is not usable here. |
+
+## pycharm-mcp interpreter
+
+`.mcp.json` points `pycharm-mcp` at an **absolute** interpreter path, not a
+placeholder. Qoder's plugin manifest substitution map covers
+`${QODER_PLUGIN_ROOT}`, `${QODER_PLUGIN_DATA}` and their `CLAUDE_` aliases only;
+`${QODER_PYTHON}` does not exist (checked against `app.asar` on 2026-12-12:
+zero hits, while `${QODER_PLUGIN_ROOT}` has four). An unreplaced placeholder is
+then handed to the process spawn as the executable name, which is the inferred
+reason the server never appeared in the tool list.
+
+Provision a dedicated venv rather than reusing an existing environment, because
+`mcp` pulls in pydantic, starlette and anyio at versions a shared interpreter may
+already pin differently:
+
+```bash
+python -m venv ~/.agent-connectors-port/.venv
+~/.agent-connectors-port/.venv/Scripts/python.exe -m pip install "mcp<2"
+```
+
+`mcp<2` is required: 2.x removed the `@server.list_tools()` /
+`@server.call_tool()` decorators used by the launcher. Verified with 1.30.0.
 
 ## Local config file
 
