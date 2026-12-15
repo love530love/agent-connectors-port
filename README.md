@@ -56,9 +56,12 @@ mkdir -p ~/.agent-connectors-port
 qoder plugin install https://github.com/love530love/agent-connectors-port/releases/download/v0.1.1/agent-connectors-port-0.1.1.zip --scope user
 ```
 
-The v0.1.1 release is not published yet, so that URL 404s until it is tagged; the
-last published asset is still v0.1.0, which carries the broken `${QODER_PYTHON}`
-command.
+v0.1.1 is published (tag and ZIP asset). Do not fall back to the v0.1.0 asset: it
+declares `pycharm-mcp.command` as `${QODER_PYTHON}`, a variable Qoder has never
+defined, so that server fails silently. `QODER_PYTHON` occurs 0 times in the
+`app.asar` of Qoder 0.6.8 and 0.6.9, while `QODER_PLUGIN_ROOT` occurs 6 times and
+`PLUGIN_ROOT` 15 — Qoder substitutes the root and data variables, not an
+interpreter.
 
 The plugin declares servers whose variables are unset, so Qoder will report them
 as unavailable until you provide them. That is the intended default: a public
